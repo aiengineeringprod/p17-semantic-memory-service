@@ -1,0 +1,94 @@
+name: p17-semantic-memory
+services:
+  db:
+    image: p17-semantic-memory-service-db:local
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.db
+    environment:
+      POSTGRES_DB: p17
+      POSTGRES_USER: p17
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p17 -d p17"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8217:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p17:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p17
+      AUTH_KEYS: '{"${P17_API_KEY:?Set P17_API_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"local-engineer","role":"steward"}}'
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-fixture}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      MEMORY_RETENTION_DAYS: ${MEMORY_RETENTION_DAYS:-365}
+      REQUEST_DEADLINE_SECONDS: ${REQUEST_DEADLINE_SECONDS:-5}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5217:8080"
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  tracing:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16717:16686"
+    restart: unless-stopped
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+  tests:
+    build:
+      context: ./backend
+      target: test
+      additional_contexts:
+        fixtures_src: ./fixtures
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p17:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@test-db:5432/p17_test
+      SCENARIO_FILE: /fixtures/scenarios.json
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: pgvector/pgvector:pg16
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p17_test
+      POSTGRES_USER: p17
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p17 -d p17_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:
