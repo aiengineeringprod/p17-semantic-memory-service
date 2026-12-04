@@ -8,12 +8,13 @@ import type { LucideIcon } from "lucide-react";
 import Knowledge from "./Knowledge";
 import MemoryMap from "./MemoryMap";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import {
   canDelete, canWrite, describeWrite, matchesStatus, scopeLabel, scoreBarPercent, sortHitsByScore, statusTone, validateWrite,
 } from "./logic";
 import type { ApiOperation, AuditEvent, Memory, MemoryMap as MemoryMapData, MemoryStatus, RecallResponse, Scope, Session, WriteResult } from "./types";
 
-const KNOWLEDGE_PAGES = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const STATUS_FILTERS: (MemoryStatus | "all")[] = ["all", "active", "conflicting", "superseded"];
 
 const message = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
@@ -370,6 +371,7 @@ export default function App() {
             <p><b>503</b> UNKNOWN_OUTCOME / DATABASE_UNAVAILABLE / <b>504</b> DEPENDENCY_TIMEOUT</p></article></div>
         </section>}
 
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
         <footer><span>P17 / Semantic Memory Service</span><span>Learning project. Fixture embeddings by default. No production certification.</span></footer>
       </main>
