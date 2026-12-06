@@ -80,6 +80,11 @@ test("writes, replays, recalls on the memory map, audits and documents the runni
   for (const track of TRACKS) {
     await page.locator(".tabs").getByRole("button", { name: track, exact: true }).click();
     await expect(page.locator(".question")).toHaveCount(7);
+    for (let index = 0; index < 7; index += 1) {
+      await page.locator("article.question").nth(index).getByRole("button").first().click();
+    }
+    await page.getByRole("button", { name: "Check all 7 answers" }).click();
+    await expect(page.getByRole("status")).toContainText("/ 7 correct");
   }
   await page.locator(".tabs").getByRole("button", { name: TRACKS[0], exact: true }).click();
   await page.screenshot({ path: join(screenshotDirectory, "understanding.png"), fullPage: true });

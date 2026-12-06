@@ -22,9 +22,8 @@ curl -s http://127.0.0.1:8217/health/ready
 Run the test suites in containers with `docker compose --profile test run --rm tests` and
 `docker compose --profile test run --rm ui-tests`.
 
-> **Status of this build:** the Docker engine did not respond when verification ran, so Compose was **not**
-> run for this release. The commands above are the intended path. The native run below was verified.
-> See `docs/verification.md`.
+> The original build ran natively while Docker was unavailable. Current fixture Compose/browser
+> evidence is recorded in [verification](docs/verification.md).
 
 ## Screenshots
 
@@ -141,7 +140,7 @@ The UI's **API Explorer** lists every operation from the live spec.
 
 ## Known limits (deferred)
 
-- Compose, container images and the Jaeger export were not verified in this release (see `docs/verification.md`).
+- Current fixture container evidence is recorded separately; Jaeger export remains unverified.
 - Live Azure OpenAI was not called. The default fixture embedder is not semantic, so recall scores are only illustrative.
 - No cancellation of in-flight writes (requests are synchronous). Deadlines and a concurrency budget are enforced.
 - No LLM-based fact extraction, reranking, cross-replica load test or soak test.
@@ -166,12 +165,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p17
+python3 .github/scripts/compose_ci.py --project-id p17 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

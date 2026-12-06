@@ -1,5 +1,31 @@
 # Verification record
 
+## Current fixture container release (2026-12-06)
+
+[Source-matched report](../../../quality/ci-checks/p17-browser-release/results.json):
+**90 backend / 17 frontend / 1 browser test passed, zero skipped**.
+Compose configuration, runtime/test image builds, readiness, OpenAPI/Swagger,
+browser scenarios and cleanup passed. Seven fresh README-linked screenshots
+are persisted in `docs/screenshots/`.
+
+The browser exercises semantic writes, idempotent replay, redaction, scoped recall,
+the memory map/store, audit, live source/API views and mobile layout. All five
+seven-question learning tracks are answered and graded. A component regression
+covers the repaired Knowledge Base icon mapping.
+
+Repeat from this project:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p17 --browser
+```
+
+This was an isolated working-tree fixture run, not hosted Actions, a clean-checkout
+release, live Azure verification or independent acceptance. Existing databases
+were untouched; the temporary stack and volumes were removed. Historical latency
+measurements below were not rerun.
+
+## Historical native verification
+
 Build: P17 Semantic Memory Service, API 1.0.0, policy 2026-12-01.1. Verified on a developer laptop (macOS),
 native PostgreSQL 18.7 with pgvector 0.8.7 on 127.0.0.1:55441, Python 3.14 and Node 26 locally.
 

@@ -14,7 +14,14 @@ import {
 } from "./logic";
 import type { ApiOperation, AuditEvent, Memory, MemoryMap as MemoryMapData, MemoryStatus, RecallResponse, Scope, Session, WriteResult } from "./types";
 
-const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES: { label: string; icon: LucideIcon }[] = [
+  { label: "About this Project", icon: FileText },
+  { label: "From the Book", icon: BookOpen },
+  { label: "Code Explained", icon: Code2 },
+  { label: "Tools & Frameworks", icon: Layers },
+  { label: "Term Glossary", icon: BookOpen },
+  { label: "API Explorer", icon: Braces },
+];
 const STATUS_FILTERS: (MemoryStatus | "all")[] = ["all", "active", "conflicting", "superseded"];
 
 const message = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
@@ -200,7 +207,6 @@ export default function App() {
     className={`nav-item ${page === label ? "active" : ""} ${sub ? "sub" : ""}`}
     aria-current={page === label ? "page" : undefined} onClick={() => setPage(label)}>
     <Icon size={17} /><span>{label}</span>{page === label && <span className="nav-indicator" />}</button>;
-  const knowledgeIcons: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -210,7 +216,7 @@ export default function App() {
         <span className="nav-label">WORKSPACE</span>
         {nav("Write Memory", Upload)}{nav("Recall", Network)}{nav("Memory Store", FileText)}
         <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-        {KNOWLEDGE_PAGES.map((label, index) => nav(label, knowledgeIcons[index], true))}
+        {KNOWLEDGE_PAGES.map(({ label, icon }) => nav(label, icon, true))}
       </nav>
       <div className="sidebar-bottom">
         {nav("Check My Understanding", CircleHelp)}
@@ -348,7 +354,7 @@ export default function App() {
           </>}
         </section>}
 
-        {KNOWLEDGE_PAGES.includes(page) && page !== "API Explorer" && <Knowledge page={page} module={module} setModule={setModule} source={source} />}
+        {KNOWLEDGE_PAGES.some(({ label }) => label === page) && page !== "API Explorer" && <Knowledge page={page} module={module} setModule={setModule} source={source} />}
 
         {page === "API Explorer" && <section className="fade-in">
           <div className="page-title"><div><span className="eyebrow">VERSIONED CONTRACTS / OPENAPI 3.1</span><h1>API Explorer</h1><p>Every operation below is loaded from the running backend's OpenAPI schema.</p></div>
